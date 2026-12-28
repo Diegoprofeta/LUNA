@@ -77,14 +77,25 @@ To turn music on or off, open **Start → Appearance → Ambient Sound**. LUNA k
 
 ### PlayStation setup
 
-LUNA discovers and launches PS1 games on supported internal ATA and USB drives. Use `/VCD/` for `.VCD` files and new BIN/CUE games. LUNA also reads BIN/CUE games from Ember's existing layout, `/EMBER/games/<Game Name>/`. [Ember setup guide](https://gageformer.github.io/Ember/download.html#setup)
+The paired PSXCore build supports internal ATA and USB drives. It adds experimental PS1 support for MX4SIO, i.LINK, MMCE, APA/PFS and UDPFS. Enable the desired source in LUNA and rescan. Physical-device validation is pending for the new modes.
+
+| Source | PS1 location and saves |
+| --- | --- |
+| MX4SIO or i.LINK | Use the mounted FAT volume for the game and virtual cards. |
+| MMCE | Use one adapter slot for the game and default virtual cards. Back up the starting cards together with every .np0, .np1 and .ok file. |
+| APA hard disk | Store PS1 files on the mounted OPL filesystem. On __common use /OPL/VCD for games. Keep /POPS at the partition root. Raw HDLoader partitions remain for PS2 games. |
+| UDPFS | Enable USB too. The share holds game files, firmware and set metadata. Choose a USB drive for PS1 cards when more than one is attached. |
+
+The first launch needs write access to create a volume marker. Disc grouping and changes to saved order can also write metadata. Keep all discs together. These modes use virtual cards. MX4SIO and MMCE use conflicting drivers, so enable one at a time.
+
+Use `/VCD/` for `.VCD` files and new BIN/CUE games. LUNA also reads BIN/CUE games from Ember's existing layout, `/EMBER/games/<Game Name>/`. [Ember setup guide](https://gageformer.github.io/Ember/download.html#setup)
 
 ```text
 /VCD/Ridge Racer/Ridge Racer.cue
 /VCD/Ridge Racer/Ridge Racer.bin
 ```
 
-Keep each BIN at the relative path named in the cue sheet. LUNA lists the cue sheet as the game entry. PSXCore supports a raw `MODE2/2352` data track and optional raw audio tracks across one or more BIN files. Use a recent LUNA build that includes BIN/CUE support.
+Keep each BIN at the relative path named in the cue sheet. LUNA lists the cue sheet as the game entry. PSXCore supports a raw `MODE2/2352` data track and optional raw audio tracks across one or more BIN files. Both `FILE "Game (Track 1).bin" BINARY` and `FILE Game (Track 1).bin BINARY` work.
 
 Place both supported POPS firmware files on the same drive as the game images, including games in the Ember folder.
 
@@ -99,23 +110,29 @@ Press L3 to choose **Mix** or **PS1**, select a game, and press Cross. Missing d
 
 ### Multi-disc games
 
-A disc set combines two to four VCD images into one library entry with a shared virtual memory-card pair. Keep every image on the same drive and arrange them in the game's disc order. BIN/CUE games currently launch one disc at a time.
+A disc set combines two to four CUE or VCD images on one supported game volume into one library entry with a shared virtual memory-card pair. You can mix formats. Select one CUE per disc and keep its BIN tracks in place. PSXCore reads them directly without conversion.
+
+On a complete scan, LUNA groups matching names such as `Game (Disc 1).cue` and `Game (Disc 2).cue`. It also recognizes labels such as `Game-CD1`, `Game [Disk 02]` and `Game - Disc 1 of 3`. A game database is unnecessary. Each disc can have a different serial.
+
+You can keep each disc in its own folder. For example, `Game (Disc 1)/Game (Disc 1).cue` and `Game (Disc 2)/Game (Disc 2).cue` belong to one set. When a folder and its image both give a disc number or total, those labels must agree.
+
+Check the disc count before playing. Missing numbers, duplicate positions and conflicting editions can leave discs listed separately. Without a stated total, LUNA cannot tell whether the final disc is missing. Use **Manage discs** to save an order for any set. Saved playlists take priority over the labels.
 
 #### Create a set in LUNA
 
 1. Highlight one of the game's discs and open Triangle → Game → Discs.
-2. Select Manage discs. LUNA can suggest nearby images with matching names such as `Game (Disc 1).VCD` and `Game (Disc 2).VCD`.
-3. Check the suggestion. Use Add disc for missing images. Select an entry to Move earlier, Move later, or Remove disc. The first entry is Disc 1.
+2. Select **Manage discs**. You will see the detected or saved order, or just the selected image for a new set.
+3. Use **Add disc** for missing CUE or VCD images. Select an entry to **Move earlier**, **Move later**, or **Remove disc**. The first entry is Disc 1.
 4. Choose Save disc set, enter a name when creating a new set, and confirm. LUNA saves an `.m3u` playlist and refreshes the library. If prompted, rescan the drive through **Start → System Configuration → Storage**.
 5. Highlight the grouped entry. Under Game → Discs → Start disc, choose the disc to boot and press Start to save. Return to the library and press Cross to launch.
 
-If you intentionally replace a VCD and LUNA reports that its contents changed, open **Manage discs**, select that disc, and choose **Revalidate image**.
+LUNA validates the full contents of each disc before launch. This can take time over USB. If you intentionally replace a disc image and LUNA reports that its contents changed, open **Manage discs**, select that disc, and choose **Revalidate image**.
 
 #### Swap discs during play
 
-Launch the grouped entry. When the game asks for another disc, hold **L1 + L2 + R1 + R2 + Start + Select** on controller 1 to open the PS1 in-game menu. Choose **Change Disc** and select the disc by its playlist number.
+Launch the grouped entry. When the game asks for another disc, hold **L1 + L2 + R1 + R2 + Start + Select** on controller 1 to open the PS1 in-game menu. Choose **Change Disc** and select the disc by its number in the set.
 
-You can also hold **L2 + R2 + Select** with a D-pad direction, then release all buttons to insert the disc. Follow the mapping shown before launch. Up selects the starting disc, followed by Right, Down, and Left in playlist order, wrapping to Disc 1 as needed.
+You can also hold **L2 + R2 + Select** with a D-pad direction, then release all buttons to insert the disc. Follow the mapping shown before launch. Up selects the starting disc, followed by Right, Down, and Left in disc order, wrapping to Disc 1 as needed.
 
 ## Controls
 
@@ -164,9 +181,11 @@ Use the default shared virtual cards on the game drive, or create and assign a n
 /POPS/CARDS/<name>/card1.vmc     Named pair, slot 2
 ```
 
-Each card is 128 KB. The manager supports import, export, backups of both cards, and recovery of interrupted card operations. Importing into a shared card affects every game using it. These management features are part of the experimental PS1 integration; real-game save/reload testing remains ongoing.
+Each card is 128 KB. **Back up both cards** requires two readable virtual cards and verifies both copies. If you have only one virtual card, open its slot and choose **Back Up**. Incomplete recovery copies stay separate from backups that can restore both cards.
 
-For a single-disc game, **Slot 1 source** can use a writable physical PS1 card or compatible MMCE card in the console's second memory-card slot. The other in-game card stays virtual. MMCE Game ID requires sd2psXtd with PS1 Game ID enabled and an existing channel 1 card image for the game.
+The manager also supports import, export and recovery of interrupted card operations. Importing into a shared card affects every game using it. Real-game save and reload testing is ongoing.
+
+For a single-disc ATA or USB game, **Slot 1 source** can use a writable physical PS1 card or compatible MMCE card in the console's second memory-card slot. The other in-game card stays virtual. MMCE Game ID requires sd2psXtd with PS1 Game ID enabled and an existing channel 1 card image for the game.
 
 ### PlayStation 2
 
