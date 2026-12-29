@@ -97,6 +97,8 @@ set(SOURCES
   src/ui/appearance.c
   src/ui/art_cache.c
   src/ui/collection_art.c
+  src/ui/collection_frame.c
+  src/ui/collection_frame_asset.S
     src/ui/view_classic.c
     src/ui/view_collection.c
     src/ui/collection_v2_pose.c
@@ -107,6 +109,7 @@ set(SOURCES
   src/ui/ambient_orbs.c
   src/ui/neo.c
   src/ui/wallpapers.c
+  src/ui/nexus_atmosphere.c
   src/ui/underground.c
   src/ui/underground_art.S
   src/ui/save_card_art.S
@@ -167,6 +170,10 @@ set_source_files_properties(src/ui/psnow_ring_art.S PROPERTIES
 set_source_files_properties(src/ui/nexus_scrollbar.S PROPERTIES
     COMPILE_OPTIONS "-Wa,-I${CMAKE_CURRENT_SOURCE_DIR}/assets/nexus"
     OBJECT_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/assets/nexus/scrbar1.tm2;${CMAKE_CURRENT_SOURCE_DIR}/assets/nexus/scrbar2.tm2;${CMAKE_CURRENT_SOURCE_DIR}/assets/nexus/scrbar3.tm2"
+)
+set_source_files_properties(src/ui/collection_frame_asset.S PROPERTIES
+    COMPILE_OPTIONS "-Wa,-I${CMAKE_CURRENT_SOURCE_DIR}/assets/nexus"
+    OBJECT_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/assets/nexus/PS1-Template.png"
 )
 set_source_files_properties(src/ui/save_card_art.S PROPERTIES
     COMPILE_OPTIONS "-Wa,-I${CMAKE_CURRENT_SOURCE_DIR}/assets"

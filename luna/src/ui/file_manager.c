@@ -492,7 +492,7 @@ static int collectDeviceRoots(BrowserRoot *roots,const LunaAppDiscovery *discove
       return count;
     if (device->mode == MODE_NONE || device->mountpoint == NULL)
       break;
-    if (!(STORAGE_SETTINGS.enabled & device->mode) || (discovery && device->mode == MODE_MMCE))
+    if (!(STORAGE_SETTINGS.enabled & device->mode))
       continue;
     if (device->mode == MODE_HDL) {
       // hdd0: lists APA partitions, not ordinary files. The mounted PFS
@@ -2524,7 +2524,7 @@ static void uiFileManagerLoop(void) {
       else if (action == FILE_ACTION_ADD_APP) {
         BrowserEntry *entry=browserPaneEntry(pane,pane->selected);
         char path[PATH_MAX+1];
-        if(entry && snprintf(path,sizeof(path),"%s/%s",pane->path,entry->name)<(int)sizeof(path))
+        if(entry && joinPath(path,sizeof(path),pane->path,entry->name))
           addAppShortcut(path,status,sizeof(status));
       } else if (action == FILE_ACTION_VIEW_TEXT || action == FILE_ACTION_LAUNCH_ELF)
         openPaneFile(pane, action == FILE_ACTION_VIEW_TEXT, status, sizeof(status));
@@ -2950,7 +2950,7 @@ static int storageSubmenuInput(void *context, int input) {
       snprintf(status, sizeof(editor->status), lunaText("Enable this source and apply changes before scanning it."));
       return LUNA_CUBE_SUBMENU_STAY;
     }
-    if (!storageRequest(settings, scan)) return LUNA_CUBE_SUBMENU_DONE;
+    if (!storageRequestRescan(settings, scan)) return LUNA_CUBE_SUBMENU_DONE;
   }
   if (selected != editor->selected) editor->status[0] = 0;
   editor->selected = selected;
